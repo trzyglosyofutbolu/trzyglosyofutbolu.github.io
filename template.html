@@ -319,6 +319,7 @@ footer .floor{bottom:-320px;height:600px}
       <p><strong>Strona nieoficjalna.</strong> Nie jest związana z autorami, z redakcjami, w których publikują, ani z podcastem Cafe Kopalnia czy magazynem Kopalnia. Tytuły i linki prowadzą do oryginalnych publikacji; prawa do treści mają ich autorzy i wydawcy.</p>
       <p>Kanały RSS: <a href="feed.xml">wszystko</a> · <a href="feed-stec.xml">Stec</a> · <a href="feed-zachodny.xml">Zachodny</a> · <a href="feed-zelazny.xml">Żelazny</a>.</p>
       <p id="contact"></p>
+      <p id="stats-note"></p>
       <p id="built"></p>
     </div>
   </div>
@@ -467,6 +468,17 @@ function renderHero(){
   const q = document.getElementById("q");
   q.addEventListener("input", ()=>{ state.q = q.value.trim(); render(); });
   renderHero(); renderSub(); render();
+  if(CFG.goatcounter && /^[a-z0-9-]+$/.test(CFG.goatcounter)){
+    const s=document.createElement("script"); s.async=true; s.src="https://gc.zgo.at/count.js";
+    s.dataset.goatcounter=`https://${CFG.goatcounter}.goatcounter.com/count`; document.body.appendChild(s);
+    document.getElementById("stats-note").textContent="Liczymy odwiedziny anonimowo przez GoatCounter, bez ciasteczek i bez śledzenia między stronami.";
+    const ev=(path,title)=>{ try{ window.goatcounter && window.goatcounter.count && window.goatcounter.count({path, title, event:true}); }catch(e){} };
+    document.addEventListener("click", e=>{
+      const a=e.target.closest && e.target.closest('a[href$=".xml"]');
+      if(a){ ev("rss-link-"+a.getAttribute("href").split("/").pop(), "Klik w kanał RSS"); return; }
+      if(e.target.closest && e.target.closest("#copy-rss")) ev("rss-kopiuj", "Kopiuj adres RSS");
+    }, true);
+  }
 })();
 </script>
 </body>

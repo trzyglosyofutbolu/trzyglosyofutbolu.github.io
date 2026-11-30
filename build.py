@@ -82,6 +82,7 @@ def main():
         "siteUrl": base,
         "contactEmail": cfg.get("contact_email", ""),
         "topics": cfg.get("topics", []),
+        "goatcounter": cfg.get("goatcounter_code", ""),
         "built": datetime.date.today().isoformat(),
     }, ensure_ascii=False))
     (OUT / "index.html").write_text(page, encoding="utf-8")
