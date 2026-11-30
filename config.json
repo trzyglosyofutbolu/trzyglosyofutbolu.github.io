@@ -5,7 +5,7 @@
   "subscribe_page_url": "",
   "window_days": 180,
   "contact_email": "",
-  "goatcounter_code": "",
+  "goatcounter_code": "trzyglosyofutbolu",
   "topics": [
     {"label": "Jan Urban", "re": "\\burban"},
     {"label": "Reprezentacja", "re": "reprezentac|\\bkadr"},
