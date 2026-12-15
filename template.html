@@ -6,6 +6,17 @@
 <title>Trzy głosy o futbolu</title>
 <meta name="description" content="Nieoficjalny przegląd tekstów, podcastów i wideo Rafała Steca, Michała Zachodnego i Piotra Żelaznego.">
 <meta name="theme-color" content="#0B120F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Trzy głosy o futbolu">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:title" content="Trzy głosy o futbolu">
+<meta property="og:description" content="Nieoficjalny przegląd tekstów, podcastów i wideo Rafała Steca, Michała Zachodnego i Piotra Żelaznego.">
+<meta property="og:url" content="__SITE_URL__/">
+<meta property="og:image" content="__SITE_URL__/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="__SITE_URL__/og.png">
 <link rel="alternate" type="application/rss+xml" title="Trzy głosy o futbolu" href="feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -162,6 +173,9 @@ ol.items{list-style:none;margin:0;padding:0 16px 0 0;display:grid;gap:26px}
   box-shadow:4px 4px 0 color-mix(in srgb,var(--c) 26%,var(--bg)),8px 8px 0 color-mix(in srgb,var(--c) 15%,var(--bg));
   transition:transform .4s cubic-bezier(.2,.7,.2,1),box-shadow .4s;transform:perspective(1100px) rotateX(0) rotateY(0)}
 .item.multi{--c:var(--accent)}
+.item{scroll-margin-top:140px}
+.item.hit{outline:2px solid var(--accent);outline-offset:4px;animation:hit 1.6s ease-out 2}
+@keyframes hit{0%{box-shadow:0 0 0 0 rgba(212,240,90,.55),4px 4px 0 color-mix(in srgb,var(--c) 26%,var(--bg))}100%{box-shadow:0 0 0 26px rgba(212,240,90,0),4px 4px 0 color-mix(in srgb,var(--c) 26%,var(--bg))}}
 .item.a-stec{--c:var(--stec)} .item.a-zachodny{--c:var(--zachodny)} .item.a-zelazny{--c:var(--zelazny)}
 .date{width:68px;height:68px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;
   background:color-mix(in srgb,var(--c) 16%,var(--bg2));border:1px solid color-mix(in srgb,var(--c) 55%,transparent);
@@ -380,7 +394,7 @@ function render(){
       const d = new Date(r.date+"T12:00:00");
       const dots = r.keys.map(k=>`<span class="dot a-${k}"></span>`).join("");
       const cls = r.keys.length===1 ? `a-${r.keys[0]}` : "multi";
-      out += `<li class="item ${cls}"><div class="date"><div class="d">${d.getDate()}</div><div class="w">${DAYS[d.getDay()]}</div></div>
+      out += `<li class="item ${cls}" id="m-${esc(r.pid||"")}"><div class="date"><div class="d">${d.getDate()}</div><div class="w">${DAYS[d.getDay()]}</div></div>
         <div class="body"><div class="meta"><span class="who"><span class="dots">${dots}</span>${esc(r.authors)}</span><span>${esc(r.medium)}</span><span class="tag">${ICON[r.cat]||""}${esc(r.type)}</span></div>
         <h3><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a></h3>
         <p class="sum">${esc(r.summary)}</p></div></li>`;
@@ -388,6 +402,22 @@ function render(){
     out += "</ol>";
   }
   document.getElementById("list").innerHTML = out || `<p class="empty">Nic nie pasuje do tych filtrów. Zmień autora, rodzaj albo wyszukiwaną frazę.</p>`;
+}
+// link z wpisu na X: /m/<pid>/ przekierowuje na /#m-<pid>; pokazujemy i podświetlamy tę pozycję
+function focusHash(){
+  const m = location.hash.match(/^#m-([0-9a-f]{10})$/);
+  if(!m) return null;
+  let el = document.getElementById("m-"+m[1]);
+  if(!el && DATA.some(r=>r.pid===m[1])){
+    state.author="all"; state.cat="all"; state.q=""; state.topic=null;
+    const q=document.getElementById("q"); if(q) q.value="";
+    render(); el = document.getElementById("m-"+m[1]);
+  }
+  if(!el) return null;
+  document.querySelectorAll(".item.hit").forEach(x=>x.classList.remove("hit"));
+  el.classList.add("hit");
+  requestAnimationFrame(()=>el.scrollIntoView({block:"center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}));
+  return m[1];
 }
 function feedUrl(){
   try{ return (CFG.siteUrl ? CFG.siteUrl.replace(/\/$/,"") + "/feed.xml" : new URL("feed.xml", location.href).href); }catch(e){ return "feed.xml"; }
@@ -468,8 +498,11 @@ function renderHero(){
   const q = document.getElementById("q");
   q.addEventListener("input", ()=>{ state.q = q.value.trim(); render(); });
   renderHero(); renderSub(); render();
+  const fromPost = focusHash();
+  window.addEventListener("hashchange", focusHash);
   if(CFG.goatcounter && /^[a-z0-9-]+$/.test(CFG.goatcounter)){
     const s=document.createElement("script"); s.async=true; s.src="https://gc.zgo.at/count.js";
+    if(fromPost) s.onload=()=>setTimeout(()=>{ try{ window.goatcounter.count({path:"wejscie-z-linku-"+fromPost, title:"Wejście z linku do pozycji (np. wpis na X)", event:true}); }catch(e){} }, 300);
     s.dataset.goatcounter=`https://${CFG.goatcounter}.goatcounter.com/count`; document.body.appendChild(s);
     document.getElementById("stats-note").textContent="Liczymy odwiedziny anonimowo przez GoatCounter, bez ciasteczek i bez śledzenia między stronami.";
     const ev=(path,title)=>{ try{ window.goatcounter && window.goatcounter.count && window.goatcounter.count({path, title, event:true}); }catch(e){} };

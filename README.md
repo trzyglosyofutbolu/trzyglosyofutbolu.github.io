@@ -7,6 +7,7 @@ Nieoficjalny agregator tekstów, podcastów i wideo Rafała Steca, Michała Zach
 - `data.tsv`: wszystkie pozycje (data, autorzy, typ, medium, tytuł, link, krótki opis własnymi słowami).
 - `config.json`: nazwa strony, adres strony i ustawienia zapisu na maile.
 - `python3 build.py`: buduje katalog `public/` (strona `index.html`, `data.json`, kanały RSS: `feed.xml` oraz `feed-stec.xml`, `feed-zachodny.xml`, `feed-zelazny.xml`).
+- Linki we wpisach na X prowadzą do `https://trzyglosyofutbolu.github.io/m/<pid>/` (pid: pierwsze 10 znaków sha1 z adresu materiału, pole `pid` w `data.json`). Ta strona ma własny podgląd (obrazek z tytułem i autorem, `og.py`, czcionki w `fonts/` na licencji OFL) i od razu przenosi na listę, gdzie pozycja jest przewinięta i podświetlona (`/#m-<pid>`). Ogólny obrazek strony: `static/og.png`. Obrazki wymagają biblioteki Pillow; bez niej strona buduje się normalnie, tylko podgląd używa ogólnego obrazka.
 - Codzienne zadanie Claude dopisuje nowe pozycje do `data.tsv`, uruchamia `build.py` i wypycha zmiany do repozytorium.
 
 ## Publikacja na GitHub Pages
