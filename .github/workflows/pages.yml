@@ -27,5 +27,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
+      # GitHub bywa, że nie widzi artefaktu tuż po wysłaniu; pauza ogranicza błąd „No artifacts named github-pages”
+      - run: sleep 15
       - id: deployment
         uses: actions/deploy-pages@v4

@@ -21,6 +21,7 @@
     {"label": "Mundial 2026", "re": "mundial|mistrzostw\\w* swiata"},
     {"label": "Liga Mistrzów", "re": "\\bli(ga|gi|dze) mistrz"},
     {"label": "Premier League", "re": "premier leag|manchester|liverpool|arsenal|chelsea"},
-    {"label": "Rumunia", "re": "rumuni|bukareszt"}
+    {"label": "Rumunia", "re": "rumuni|bukareszt"},
+    {"label": "Szachy", "re": "\\bszach(?!t)"}
   ]
 }
